@@ -21,12 +21,16 @@ echo "Using ANDROID_HOME=$ANDROID_HOME ANDROID_NDK_HOME=$ANDROID_NDK_HOME"
 if [ \( -n "$1" \) ]; then
     if [ "$1" = "x86" ]; then
 	arch="x86"
+	ndk_target_system="i686-linux-android"
     elif [ "$1" = "x86_64" ]; then
 	arch="x86_64"
+	ndk_target_system="x86_64-linux-android"
     elif [ "$1" = "arm" ]; then
 	arch="armeabi-v7a"
+	ndk_target_system="arm-linux-androideabi"
     elif [ "$1" = "arm64" ]; then
 	arch="arm64-v8a"
+	ndk_target_system="aarch64-linux-android"
     fi
     echo "Building with config android_$1 for $arch architecture"
 else
@@ -43,6 +47,16 @@ extra_param=
 if [ "$1" = "x86" ]; then
     extra_param=--copt=-march=i686
 fi
+# Since TF 2.22.0, a newer rules_cc (pulled in via the new MODULE.bazel/bzlmod
+# dependency) uses an always-on cc_toolchain_type resolution to detect the active
+# compiler family (@rules_cc//cc/compiler:compiler, referenced by abseil's BUILD
+# files), independent of --noincompatible_enable_cc_toolchain_resolution below
+# (which only governs toolchain resolution for our own compile actions, which still
+# use the legacy --crosstool_top path). With no toolchain registered for the
+# Android target platform under the modern toolchain-type system, that resolution
+# fails outright before any compiling starts. rules_android_ndk already defines a
+# compatible toolchain() per NDK target system; it's just never registered by
+# default under the legacy crosstool_top approach, so register it explicitly here.
 set -x
 bazel --output_user_root=$OUTPUT_USER_ROOT \
       build -c opt \
@@ -59,8 +73,9 @@ bazel --output_user_root=$OUTPUT_USER_ROOT \
       --config monolithic \
       --linkopt=-Wl,--allow-multiple-definition \
       --verbose_failures \
+      --extra_toolchains=@androidndk//:toolchain_$ndk_target_system \
       $extra_param ${@:3} \
-      //tensorflow/tfextern:libtfextern.so 
+      //tensorflow/tfextern:libtfextern.so
 
 #TODO: --linkopt=-Wl,--allow-multiple-definition is a temporary fix. Need to find out how to compile without this option.
 # tsl is being included twice by the "//tensorflow/core:portable_tensorflow_lib" bazel target.
