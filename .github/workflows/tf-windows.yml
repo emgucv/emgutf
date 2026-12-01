@@ -24,12 +24,23 @@ jobs:
       # bazel_build_tf.ps1 prefers C:\msys64\usr\bin\bazel.exe. Bazelisk picks the Bazel version from tensorflow/.bazelversion
       run: Invoke-WebRequest -Uri https://github.com/bazelbuild/bazelisk/releases/latest/download/bazelisk-windows-amd64.exe -OutFile C:\msys64\usr\bin\bazel.exe
       shell: pwsh
+    - name: Check MSVC toolset and LLVM
+      # The newest MSVC toolset (14.52) needs clang 22 or newer, but Bazel 7.7 cannot parse the version of clang 22
+      # (it takes the last word of "clang-cl -v", which is a git hash there). Build with the older toolset instead.
+      run: |
+        Get-ChildItem 'C:\Program Files\Microsoft Visual Studio\*\*\VC\Tools\MSVC' | ForEach-Object FullName
+        & 'C:\Program Files\LLVM\bin\clang-cl.exe' -v
+        if (-not (Get-ChildItem 'C:\Program Files\Microsoft Visual Studio\*\*\VC\Tools\MSVC\14.44.35207' -ErrorAction SilentlyContinue)) {
+          throw 'MSVC toolset 14.44.35207 is not installed on this runner'
+        }
+      shell: pwsh
     - name: Build Emgu TF native binary
       # -Fast: low optimization, so the build fits in the 6 hour limit of hosted runners.
       # -NoXla: no XLA/MLIR/LLVM; without it the unoptimized dll is too large (> 1.85 GiB) to be loaded by Windows.
       # -Retries: clang-cl can run out of memory on the 16 GB runner; a retry resumes from the Bazel cache.
       # -OutputRoot: the Bazel output is larger than the free space on the workspace drive (D:)
-      run: ./bazel_build_tf_x86_64.ps1 -Fast -NoXla -Retries 2 -OutputRoot C:\bazel
+      # -MsvcVersion: see the previous step
+      run: ./bazel_build_tf_x86_64.ps1 -Fast -NoXla -Retries 2 -OutputRoot C:\bazel -MsvcVersion 14.44.35207
       shell: pwsh
       working-directory: ${{ github.workspace }}\platforms\windows
     - name: Build Emgu TF

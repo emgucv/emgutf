@@ -12,6 +12,8 @@
 #   -DiskCache    directory for Bazel's --disk_cache
 #   -OutputRoot   put the Bazel output_base and output_user_root under this folder instead of next to the script
 #                 (the output of a full build is 25-40 GB; useful when the repository drive is small)
+#   -MsvcVersion  MSVC toolset to use (sets BAZEL_VC_FULL_VERSION), for example 14.44.35207. Bazel 7.7 cannot parse the
+#                 version of clang 22 and newer, and the STL of toolset 14.52 requires clang 22, so use an older toolset
 #   -NoXla        build without XLA/MLIR/LLVM (--define=with_xla_support=false). Only about a fifth of the
 #                 actions and a much smaller dll, but the XLA/JIT features of TensorFlow are missing.
 #   -Jobs         maximum number of parallel Bazel jobs. -Fast limits it by default to the memory of the machine
@@ -31,6 +33,7 @@ param(
     [string]$FastOptLevel = 'Od',
     [string]$DiskCache,
     [string]$OutputRoot,
+    [string]$MsvcVersion,
     [int]$Jobs,
     [int]$Retries = 0,
     [switch]$DryRun
@@ -49,6 +52,9 @@ if ($vsDir) {
     $env:BAZEL_VC = Join-Path $vsDir 'VC'
 }
 Write-Host "Using BAZEL_VC=$($env:BAZEL_VC)"
+# Select a specific MSVC toolset of the Visual Studio installation, for example 14.44.35207
+if ($MsvcVersion) { $env:BAZEL_VC_FULL_VERSION = $MsvcVersion }
+if ($env:BAZEL_VC_FULL_VERSION) { Write-Host "Using BAZEL_VC_FULL_VERSION=$($env:BAZEL_VC_FULL_VERSION)" }
 
 # Prefer the standalone LLVM if installed. The clang bundled with VS2026 reports a git hash instead of a version
 # number, which breaks Bazel's builtin include directory detection.
