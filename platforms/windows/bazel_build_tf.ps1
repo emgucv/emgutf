@@ -86,7 +86,18 @@ if ($Docker) {
 $bazel = 'bazel.exe'
 if (Test-Path 'C:\msys64\usr\bin\bazel.exe') { $bazel = 'C:\msys64\usr\bin\bazel.exe' }
 
+# TF 2.22.0 added patch_cmds to third_party/icu/workspace.bzl, which Bazel executes as
+# ["bash", "-c", cmd] inside the repository rule, using the PATH set below. Windows ships a
+# bash.exe shim under System32 that launches the Windows Subsystem for Linux installer instead
+# of running the command; since System32 is on PATH ahead of Git's or MSYS2's real bash on
+# GitHub-hosted runners, "bash" can resolve to that shim and fail every patch_cmds entry with a
+# non-zero exit code and empty stderr. Prepend a directory with a real bash.exe, if one is
+# installed, so it is found first.
+$realBashDir = 'C:\Program Files\Git\bin', 'C:\Program Files\Git\usr\bin', 'C:\msys64\usr\bin' |
+    Where-Object { Test-Path (Join-Path $_ 'bash.exe') } | Select-Object -First 1
+
 $repoPath = "$pythonBase;$($env:PATH)"
+if ($realBashDir) { $repoPath = "$realBashDir;$repoPath" }
 
 $bazelArgs = @(
     "--output_base=$outputBase",
