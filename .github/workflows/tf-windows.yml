@@ -24,6 +24,23 @@ jobs:
       # bazel_build_tf.ps1 prefers C:\msys64\usr\bin\bazel.exe. Bazelisk picks the Bazel version from tensorflow/.bazelversion
       run: Invoke-WebRequest -Uri https://github.com/bazelbuild/bazelisk/releases/latest/download/bazelisk-windows-amd64.exe -OutFile C:\msys64\usr\bin\bazel.exe
       shell: pwsh
+    - name: Diagnose bash resolution (temporary)
+      shell: pwsh
+      run: |
+        Write-Host "env:PATH=$($env:PATH)"
+        Write-Host "---"
+        Get-Command bash -All -ErrorAction SilentlyContinue | ForEach-Object { Write-Host $_.Source }
+        Write-Host "---"
+        $realBashDir = 'C:\Program Files\Git\bin', 'C:\Program Files\Git\usr\bin', 'C:\msys64\usr\bin' |
+            Where-Object { Test-Path (Join-Path $_ 'bash.exe') } | Select-Object -First 1
+        Write-Host "realBashDir=$realBashDir"
+        Write-Host "--- plain 'bash' as resolved by ambient PATH ---"
+        & bash -c "echo hello from bash; rm -f doesnotexist.txt; echo rc=`$?"
+        Write-Host "exit=$LASTEXITCODE"
+        Write-Host "--- forcing PATH to realBashDir + ambient, like the script does ---"
+        $env:PATH = "$realBashDir;$($env:PATH)"
+        & bash -c "echo hello from bash2; rm -f doesnotexist.txt; echo rc=`$?"
+        Write-Host "exit=$LASTEXITCODE"
     - name: Build Emgu TF native binary
       # -Fast: low optimization, so the build fits in the 6 hour limit of hosted runners.
       # -NoXla: no XLA/MLIR/LLVM; without it the unoptimized dll is too large (> 1.85 GiB) to be loaded by Windows.
