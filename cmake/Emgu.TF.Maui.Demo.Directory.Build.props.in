@@ -1,10 +1,13 @@
 <?xml version="1.0"?>
 <Project>
   <PropertyGroup>
+  	<MauiVersion Condition="'$(MauiVersion)' == ''">${EMGUTF_MAUI_VERSION}</MauiVersion>
   	<TargetFrameworks>net${DOTNET_VERSION_MAJOR}.0-android</TargetFrameworks>
-	<!--
-	<TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('osx'))">$(TargetFrameworks);net${DOTNET_VERSION_MAJOR}.0-ios;net${DOTNET_VERSION_MAJOR}.0-maccatalyst</TargetFrameworks>
-	-->
+	<!-- iOS stays disabled: no working native tfextern build for iOS, and iOS (unlike Mac Catalyst) forbids
+	     dlopen-ing a dylib that wasn't embedded and signed as part of the app, so the runtime-load trick that
+	     lets Mac Catalyst reuse the plain macOS dylib (see Emgu.TF.Runtime/Maui/Mac/Full) does not apply there. -->
+	<!-- <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('osx'))">$(TargetFrameworks);net${DOTNET_VERSION_MAJOR}.0-ios</TargetFrameworks> -->
+	<TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('osx'))">$(TargetFrameworks);net${DOTNET_VERSION_MAJOR}.0-maccatalyst</TargetFrameworks>
 	<TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net${DOTNET_VERSION_MAJOR}.0-windows10.0.22621.0</TargetFrameworks>
     <!-- <TargetFramework>net${DOTNET_VERSION_MAJOR}.0</TargetFramework> -->
   </PropertyGroup>

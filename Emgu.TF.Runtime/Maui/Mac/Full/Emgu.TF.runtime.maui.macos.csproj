@@ -1,0 +1,43 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsBindingProject>true</IsBindingProject>
+    <AssemblyName>Emgu.TF.runtime.maui.macos</AssemblyName>
+    <GenerateDocumentationFile>True</GenerateDocumentationFile>
+    <TfBinaryDir>$([System.IO.Path]::GetFullPath($(MSBuildThisFileDirectory)..\..\..\..\lib))</TfBinaryDir>
+    <EmguTfMacCatalystBinaryDir>$(TfBinaryDir)\runtimes\osx\native</EmguTfMacCatalystBinaryDir>
+    <EmguTfMacCatalystNativeFile>$(EmguTfMacCatalystBinaryDir)\libtfextern.dylib</EmguTfMacCatalystNativeFile>
+    <EmguTfLinkTarget>MAUI Mac Catalyst Library</EmguTfLinkTarget>
+    <EmguTfMauiMacErrorMessage Condition="!Exists('$(EmguTfMacCatalystNativeFile)')">This package do not contain necessary binary for $(EmguTfLinkTarget). Emgu TF for MacOS Commercial License is required. $(EmguTfMacCatalystNativeFile) is missing - run platforms/macos/bazel_build_tf_macos.</EmguTfMauiMacErrorMessage>
+    <BaseOutputPath>$(TfBinaryDir)\Build\$(AssemblyName)\$(Platform)\</BaseOutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ObjcBindingApiDefinition Include="ApiDefinition.cs" />
+    <ObjcBindingCoreSource Include="StructsAndEnums.cs" />
+  </ItemGroup>
+
+  <!-- The macOS libtfextern.dylib (universal: arm64 and x86_64), from platforms/macos/bazel_build_tf_macos, the same
+       binary used by the plain macOS target: a Mac Catalyst app can't link a macOS library, but it loads one at run
+       time, from Contents/MonoBundle, where DllImport("tfextern") finds it - Mac Catalyst apps run as real macOS
+       processes, so the OS dynamic loader resolves it even though Xcode's build-time linker refuses to statically
+       link a macOS-tagged library into a Catalyst binary. -->
+  <ItemGroup Condition="Exists('$(EmguTfMacCatalystNativeFile)')">
+    <None Include="$(EmguTfMacCatalystNativeFile)">
+      <Link>%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      <Pack>True</Pack>
+      <PackagePath>runtimes\maccatalyst-arm64\native;runtimes\maccatalyst-x64\native</PackagePath>
+    </None>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\Emgu.TF\NetStandard\Emgu.TF.csproj" />
+  </ItemGroup>
+
+  <Target Name="DeployBinary" AfterTargets="AfterBuild">
+    <Warning Text="'$(EmguTfMauiMacErrorMessage)'" Condition="'$(EmguTfMauiMacErrorMessage)'!=''" />
+  </Target>
+</Project>
