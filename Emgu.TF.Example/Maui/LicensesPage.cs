@@ -118,6 +118,11 @@ public class LicensesPage : ContentPage
         var entries = new List<LicenseEntry>();
         foreach (JsonElement e in document.RootElement.GetProperty("entries").EnumerateArray())
         {
+            // A malformed entry (no "text" key, or one that doesn't resolve in the texts map) is skipped rather
+            // than thrown from here: that would otherwise fail the whole list over one bad entry.
+            string textKey = Get(e, "text");
+            if (textKey == null || !texts.TryGetProperty(textKey, out JsonElement textElement))
+                continue;
             entries.Add(new LicenseEntry
             {
                 Category = Get(e, "category"),
@@ -129,7 +134,7 @@ public class LicensesPage : ContentPage
                 UsedFor = Get(e, "usedFor"),
                 Notice = Get(e, "notice"),
                 Packages = e.TryGetProperty("packages", out JsonElement p) ? p.EnumerateArray().Select(x => x.GetString()).ToArray() : null,
-                Text = texts.GetProperty(Get(e, "text")).GetString()
+                Text = textElement.GetString()
             });
         }
         return entries;

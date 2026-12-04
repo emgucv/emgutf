@@ -142,28 +142,11 @@ namespace Emgu.TF.Maui.Demo
             return g;
         }
 
-        private static View LinkRow(string glyph, string text, string uri)
-        {
-            var g = new Grid
-            {
-                Padding = new Thickness(0, 10),
-                ColumnSpacing = 12,
-                ColumnDefinitions =
-                {
-                    new ColumnDefinition(GridLength.Auto),
-                    new ColumnDefinition(GridLength.Star),
-                    new ColumnDefinition(GridLength.Auto)
-                }
-            };
-            g.Add(Theme.IconTile(glyph, 42, 22, 11), 0, 0);
-            g.Add(new Label { Text = text, FontFamily = Theme.TitleFont, FontSize = 16, TextColor = Theme.PrimaryText, VerticalOptions = LayoutOptions.Center }, 1, 0);
-            g.Add(Theme.MakeIcon(Theme.GlyphChevronRight, Theme.Chevron, 22), 2, 0);
-            g.OnTap(async () =>
+        private static View LinkRow(string glyph, string text, string uri) =>
+            NavRow(glyph, text, async () =>
             {
                 try { await Launcher.OpenAsync(new Uri(uri)); } catch { }
             });
-            return g;
-        }
 
         private static View NavRow(string glyph, string text, Func<Task> open)
         {

@@ -290,7 +290,7 @@ def dotnet_packages():
             continue
         if package.startswith("Emgu."):
             continue  # Emgu CV: already added by opencv(); Emgu TF's own packages are this app's own, not a licence entry.
-        if package.startswith(("Xamarin.", "GoogleGson")) or info["license"] == "MIT AND Apache-2.0":
+        if package.startswith(("Xamarin.", "GoogleGson")):
             group = "androidx"
         elif info["license"] == "MIT" and "Microsoft" in info["copyright"]:
             group = "microsoft"
