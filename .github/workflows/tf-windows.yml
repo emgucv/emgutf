@@ -48,4 +48,12 @@ jobs:
       shell: pwsh
       working-directory: ${{ github.workspace }}\platforms\windows
     - name: Run unit tests
-      run: dotnet test Emgu.TF.Test/Emgu.TF.Test.Net/Emgu.TF.Test.Net.csproj -c Release
+      # --blame-hang: if a test hangs, dump its state and kill it after the timeout instead of
+      # waiting for the whole job to hit its 6-hour limit with no diagnostic information.
+      run: dotnet test Emgu.TF.Test/Emgu.TF.Test.Net/Emgu.TF.Test.Net.csproj -c Release --logger "console;verbosity=detailed" --blame-hang --blame-hang-timeout 20m
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: test-hang-dump
+        path: ${{ github.workspace }}/Emgu.TF.Test/Emgu.TF.Test.Net/TestResults/**
+        if-no-files-found: ignore
