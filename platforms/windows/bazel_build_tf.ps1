@@ -67,6 +67,24 @@ if ($env:BAZEL_VC -and -not (Test-Path (Join-Path $standaloneLlvm 'bin\clang-cl.
 }
 Write-Host "Using BAZEL_LLVM=$($env:BAZEL_LLVM)"
 
+# Bazel links with lld-link directly, not through the clang driver, so the compiler runtime is not linked
+# automatically. tfrt's crc32c_accelerate.cc uses __builtin_cpu_supports, which needs __cpu_model from
+# clang_rt.builtins-x86_64.lib (otherwise: "lld-link: error: undefined symbol: __cpu_model").
+$builtinsLibDir = $null
+if ($env:BAZEL_LLVM) {
+    $llvmDir = $env:BAZEL_LLVM.Trim('"')
+    $builtinsLib = Get-ChildItem (Join-Path $llvmDir 'lib\clang\*\lib\windows\clang_rt.builtins-x86_64.lib') -ErrorAction SilentlyContinue |
+        Sort-Object { [int]($_.Directory.Parent.Parent.Name -replace '\D.*$', '') } | Select-Object -Last 1
+    if ($builtinsLib) {
+        # Bazel puts the linkopts unquoted into the lld-link params file, so a path with spaces (C:\Program Files)
+        # would be split into several arguments. Use the 8.3 short path, which has no spaces.
+        $builtinsLibDir = (New-Object -ComObject Scripting.FileSystemObject).GetFolder($builtinsLib.DirectoryName).ShortPath
+        Write-Host "Using clang_rt.builtins from $builtinsLibDir"
+    } else {
+        Write-Warning "clang_rt.builtins-x86_64.lib was not found under $llvmDir; the final link may fail with an undefined symbol __cpu_model"
+    }
+}
+
 $pythonBase = Find-PythonBase
 if (-not $pythonBase) { throw 'python.exe was not found. Install Python 3.12 and make sure it is on PATH.' }
 $env:PYTHON_BIN_PATH = Join-Path $pythonBase 'python.exe'
@@ -115,6 +133,10 @@ $bazelArgs = @(
 ) + $dockerFlags + @('--config=win_clang')
 
 if ($Avx2) { $bazelArgs += '--copt=/arch:AVX2' }
+
+if ($builtinsLibDir) {
+    $bazelArgs += @("--linkopt=/libpath:$builtinsLibDir", '--linkopt=clang_rt.builtins-x86_64.lib')
+}
 
 if ($Fast) {
     Write-Warning '-Fast: building with reduced optimization. Do not ship the resulting tfextern.dll.'
