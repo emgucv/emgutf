@@ -3,4 +3,5 @@
 # --------------------------------------------------------
 
 ADD_SUBDIRECTORY(Android)
+ADD_SUBDIRECTORY(Mac)
 ADD_SUBDIRECTORY(UI)
