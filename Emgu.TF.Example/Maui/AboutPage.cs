@@ -1,9 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using System.Text;
 using Tensorflow;
-//using Xamarin.Forms;
-
 
 namespace Emgu.TF.Maui.Demo
 {
@@ -12,7 +8,6 @@ namespace Emgu.TF.Maui.Demo
         /// <summary>
         /// Create and run a simple graph that add two numbers and returns the default session devices used.
         /// </summary>
-        /// <returns></returns>
         private static Session.Device[] GetSessionDevices()
         {
             SessionOptions so = new SessionOptions();
@@ -25,94 +20,147 @@ namespace Emgu.TF.Maui.Demo
             }
             int a = 1;
             int b = 1;
-            //Creating tensor from value a
             Tensor tensorA = new Tensor(a);
-            //Creating tensor from value b
             Tensor tensorB = new Tensor(b);
-            //Create a new graph
             Graph graph = new Graph();
-            //Place holder in the graph for tensorA
             Operation opA = graph.Placeholder(DataType.Int32, null, "valA");
-            //Place holder in the graph for tensorB
             Operation opB = graph.Placeholder(DataType.Int32, null, "valB");
-            //Adding the two tensor
             Operation sumOp = graph.Add(opA, opB, "sum");
 
-            //Create a new session
             using (Session session = new Session(graph, so))
             {
-                //Execute the session and get the sum
                 Tensor[] results = session.Run(new Output[] { opA, opB }, new Tensor[] { tensorA, tensorB },
                     new Output[] { sumOp });
-
-                Session.Device[] devices = session.ListDevices(null);
-                return devices;
+                return session.ListDevices(null);
             }
         }
 
         public AboutPage()
         {
+            Shell.SetNavBarIsVisible(this, false);
+            BackgroundColor = Theme.PageBackground;
+
+            String tensorflowVer = TfInvoke.Version;
+            String log;
+            Session.Device[] devices;
             using (LogListenerSink logSink = new LogListenerSink(true))
             {
-                Session.Device[] devices = GetSessionDevices();
-                StringBuilder sb = new StringBuilder();
-                foreach (Session.Device d in devices)
-                {
-                    sb.Append(String.Format("<H4 style=\"color: blue;\">{1}: {0}</H4>", d.Name, d.Type));
-                }
-
-                String tensorflowVer = TfInvoke.Version;
-                
-                Title = "About Emgu TF";
-                Content = new WebView()
-                {
-                    WidthRequest = 400,
-                    HeightRequest = 1000,
-                    Source = new HtmlWebViewSource()
-                    {
-                        Html = String.Format(
-                            @"<html>
-                    <head>
-                    <style>body {{ background-color: #EEEEEE; }}</style>
-                    <style type=""text/css"">
-                    textarea {{ width: 100%; margin: 0; padding: 0; border - width: 0; }}
-                    </style>
-                    </head>
-                    <body>
-                    <H1> Emgu TF Demos </H1>
-                    <H3> Tensorflow version: {0} </H3>
-                    <H3> OS: {1} </H3>
-                    <H3> Framework: {2} </H3>
-                    <H3> Processor: {3} </H3>
-                    <H3> Default Session Devices: </H3> {4}
-                    <H3> Tensorflow  <a href=https://github.com/tensorflow/tensorflow/blob/master/LICENSE > License</a> </H3>
-                    <H3><a href=http://www.emgu.com/wiki/index.php/Emgu_TF >Visit our website</a> <br/><br/><H3>
-                    <H3><a href=mailto:support@emgu.com>Email Support</a> <br/><br/><H3>
-                    <H3> IsGoogleCudaEnabled: {5} </H3>
-                    <H3> IsBuiltWithROCm: {6} </H3>
-                    <H3> IsBuiltWithNvcc: {7} </H3>
-                    <H3> GpuSupportsHalfMatMulAndConv: {8} </H3>
-                    <H3> IsMklEnabled: {9} </H3>
-                    <H4> Log: </H4>
-                    <textarea rows=""30"">{10}</textarea>"
-                            + @"
-                    </body>
-                    </html>",
-                            tensorflowVer,
-                            System.Runtime.InteropServices.RuntimeInformation.OSDescription,
-                            System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription,
-                            System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture,
-                            sb.ToString(),
-                            TfInvoke.IsGoogleCudaEnabled,
-                            TfInvoke.IsBuiltWithROCm,
-                            TfInvoke.IsBuiltWithNvcc,
-                            TfInvoke.GpuSupportsHalfMatMulAndConv,
-                            TfInvoke.IsMklEnabled,
-                            logSink.GetLog()
-                        )
-                    }
-                };
+                devices = GetSessionDevices();
+                log = logSink.GetLog();
             }
+
+            var versions = new VerticalStackLayout
+            {
+                Spacing = 0,
+                Children =
+                {
+                    InfoRow("TensorFlow", tensorflowVer),
+                    Theme.Divider(),
+                    InfoRow("OS", System.Runtime.InteropServices.RuntimeInformation.OSDescription),
+                    Theme.Divider(),
+                    InfoRow("Framework", System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription),
+                    Theme.Divider(),
+                    InfoRow("Processor", System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture.ToString())
+                }
+            };
+
+            var flags = new VerticalStackLayout
+            {
+                Spacing = 0,
+                Children =
+                {
+                    InfoRow("CUDA enabled", TfInvoke.IsGoogleCudaEnabled.ToString()),
+                    Theme.Divider(),
+                    InfoRow("Built with ROCm", TfInvoke.IsBuiltWithROCm.ToString()),
+                    Theme.Divider(),
+                    InfoRow("Built with Nvcc", TfInvoke.IsBuiltWithNvcc.ToString()),
+                    Theme.Divider(),
+                    InfoRow("GPU half MatMul/Conv", TfInvoke.GpuSupportsHalfMatMulAndConv.ToString()),
+                    Theme.Divider(),
+                    InfoRow("MKL enabled", TfInvoke.IsMklEnabled.ToString())
+                }
+            };
+
+            var deviceRows = new VerticalStackLayout { Spacing = 0 };
+            for (int i = 0; i < devices.Length; i++)
+            {
+                if (i > 0)
+                    deviceRows.Children.Add(Theme.Divider());
+                deviceRows.Children.Add(InfoRow(devices[i].Type, devices[i].Name));
+            }
+
+            var links = new VerticalStackLayout
+            {
+                Spacing = 0,
+                Children =
+                {
+                    LinkRow(Theme.GlyphText, "TensorFlow licence", "https://github.com/tensorflow/tensorflow/blob/master/LICENSE"),
+                    Theme.Divider(54),
+                    LinkRow(Theme.GlyphGrid, "Visit our website", "https://www.emgu.com/wiki/index.php/Emgu_TF"),
+                    Theme.Divider(54),
+                    LinkRow(Theme.GlyphText, "Email support", "mailto:support@emgu.com")
+                }
+            };
+
+            var logEditor = new Editor
+            {
+                Text = log,
+                IsReadOnly = true,
+                AutoSize = EditorAutoSizeOption.TextChanges,
+                MaximumHeightRequest = 240,
+                FontFamily = Theme.BodyFont,
+                FontSize = 12,
+                TextColor = Theme.SecondaryText,
+                BackgroundColor = Theme.ImageBackground
+            };
+
+            var sections = new VerticalStackLayout { Spacing = 16, Padding = new Thickness(16, 12, 16, 24) };
+            sections.Children.Add(Theme.PageHeader(this, Theme.GlyphInfo, "About", "Emgu TF examples", true, false));
+            sections.Children.Add(Theme.Card(new VerticalStackLayout { Spacing = 8, Children = { Theme.SectionTitle("Versions"), versions } }));
+            sections.Children.Add(Theme.Card(new VerticalStackLayout { Spacing = 8, Children = { Theme.SectionTitle("Capabilities"), flags } }));
+            if (devices.Length > 0)
+                sections.Children.Add(Theme.Card(new VerticalStackLayout { Spacing = 8, Children = { Theme.SectionTitle("Default Session Devices"), deviceRows } }));
+            sections.Children.Add(Theme.Card(new VerticalStackLayout { Spacing = 8, Children = { Theme.SectionTitle("Links"), links } }));
+            if (!string.IsNullOrEmpty(log))
+                sections.Children.Add(Theme.Card(new VerticalStackLayout { Spacing = 8, Children = { Theme.SectionTitle("Log"), logEditor } }));
+
+            Content = Theme.CenteredScroll(sections);
+        }
+
+        private static View InfoRow(string name, string value)
+        {
+            var g = new Grid
+            {
+                Padding = new Thickness(0, 12),
+                ColumnSpacing = 16,
+                ColumnDefinitions = { new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Auto) }
+            };
+            g.Add(new Label { Text = name, FontFamily = Theme.BodyFont, FontSize = 16, TextColor = Theme.SecondaryText }, 0, 0);
+            g.Add(new Label { Text = value, FontFamily = Theme.TitleFont, FontSize = 16, TextColor = Theme.PrimaryText, HorizontalTextAlignment = TextAlignment.End }, 1, 0);
+            return g;
+        }
+
+        private static View LinkRow(string glyph, string text, string uri)
+        {
+            var g = new Grid
+            {
+                Padding = new Thickness(0, 10),
+                ColumnSpacing = 12,
+                ColumnDefinitions =
+                {
+                    new ColumnDefinition(GridLength.Auto),
+                    new ColumnDefinition(GridLength.Star),
+                    new ColumnDefinition(GridLength.Auto)
+                }
+            };
+            g.Add(Theme.IconTile(glyph, 42, 22, 11), 0, 0);
+            g.Add(new Label { Text = text, FontFamily = Theme.TitleFont, FontSize = 16, TextColor = Theme.PrimaryText, VerticalOptions = LayoutOptions.Center }, 1, 0);
+            g.Add(Theme.MakeIcon(Theme.GlyphChevronRight, Theme.Chevron, 22), 2, 0);
+            g.OnTap(async () =>
+            {
+                try { await Launcher.OpenAsync(new Uri(uri)); } catch { }
+            });
+            return g;
         }
     }
 }

@@ -6,6 +6,9 @@
         {
             InitializeComponent();
 
+            // The demo's pages are drawn in fixed light colours (Theme.cs).
+            UserAppTheme = AppTheme.Light;
+
             Emgu.CV.Platform.Maui.MauiInvoke.Init();
             Emgu.TF.Platform.Maui.MauiInvoke.Init();
 
