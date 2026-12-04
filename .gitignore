@@ -36,3 +36,6 @@ Emgu.TF.Models/NetStandard/Emgu.TF.Models.xml
 
 # Local Python virtual environment
 /venv/
+
+# Cached licence texts downloaded by Emgu.TF.Example/Maui/tools/make_licenses.py
+/Emgu.TF.Example/Maui/tools/.license_cache/
