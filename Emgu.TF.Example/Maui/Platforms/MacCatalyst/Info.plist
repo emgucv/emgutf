@@ -26,6 +26,13 @@
 	</array>
 	<key>XSAppIconAssets</key>
 	<string>Assets.xcassets/appicon.appiconset</string>
+	<!-- Emgu.CV.runtime.maui.mini's ButtonTextImagePage probes AVCaptureSession on every model page load (to
+	     decide whether to offer "Photo from Camera"), which hard-crashes the whole process via TCC the instant
+	     it runs if this key is missing - not just when the user actually picks the camera option. -->
+	<key>NSCameraUsageDescription</key>
+	<string>The demo can take a photo to run through the selected model.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>The demo can use a photo from your library to run through the selected model.</string>
 	<!-- Apps built with the iOS/Mac Catalyst 27.0 SDK or later must adopt the UIScene life cycle or UIKit refuses
 	     to launch them. Use MAUI's scene delegate (see SceneDelegate.cs) for MAUI's default scene configuration. -->
 	<key>UIApplicationSceneManifest</key>
