@@ -65,7 +65,7 @@
 
 	<ItemGroup>
 	  <ProjectReference Include="..\..\Emgu.TF.Models\NetStandard\Emgu.TF.Models.csproj" />
-	  <ProjectReference Include="..\..\Emgu.TF.Runtime\Maui\UI\Full\Emgu.TF.runtime.maui.csproj" />
+	  <ProjectReference Include="..\..\Emgu.TF.Runtime\Maui\UI\Emgu.TF.runtime.maui.csproj" />
 	  <ProjectReference Include="..\..\Emgu.TF.Protobuf\NetStandard\Emgu.TF.Protobuf.csproj" />
 	  <ProjectReference Include="..\..\Emgu.TF\NetStandard\Emgu.TF.csproj" />
 	</ItemGroup>

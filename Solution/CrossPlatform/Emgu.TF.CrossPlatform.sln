@@ -31,9 +31,9 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "CVInterop", "..\..\Emgu.TF.
 EndProject
 Project("{D954291E-2A0B-460D-934E-DC6B0785DB48}") = "Emgu.TF.Runtime.Debian", "..\..\Emgu.TF.Runtime\Debian\Emgu.TF.Runtime.Debian.shproj", "{61FEA54E-4DD5-4552-BCFC-860610295873}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Emgu.TF.runtime.maui.android", "..\..\Emgu.TF.Runtime\Maui\Android\Full\Emgu.TF.runtime.maui.android.csproj", "{C98A8C60-C90D-4AC4-8897-FF1EE46E6ADE}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Emgu.TF.runtime.maui.android", "..\..\Emgu.TF.Runtime\Maui\Android\Emgu.TF.runtime.maui.android.csproj", "{C98A8C60-C90D-4AC4-8897-FF1EE46E6ADE}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Emgu.TF.runtime.maui", "..\..\Emgu.TF.Runtime\Maui\UI\Full\Emgu.TF.runtime.maui.csproj", "{52C72E25-AED5-43F2-A24D-F3A194D95241}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Emgu.TF.runtime.maui", "..\..\Emgu.TF.Runtime\Maui\UI\Emgu.TF.runtime.maui.csproj", "{52C72E25-AED5-43F2-A24D-F3A194D95241}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Maui.Demo", "..\..\Emgu.TF.Example\Maui\Maui.Demo.csproj", "{33E2A489-32D8-435F-81C9-7ED1C5980059}"
 EndProject

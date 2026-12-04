@@ -6,7 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <PropertyGroup>
-    <TfBinaryDir>$([System.IO.Path]::GetFullPath($(MSBuildThisFileDirectory)..\..\..\..\lib))</TfBinaryDir>
+    <TfBinaryDir>$([System.IO.Path]::GetFullPath($(MSBuildThisFileDirectory)..\..\..\lib))</TfBinaryDir>
   </PropertyGroup>
     <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
     <DebugSymbols>true</DebugSymbols>
@@ -99,10 +99,10 @@
     </EmbeddedNativeLibrary>
   </ItemGroup>
     <ItemGroup>
-    <Compile Include="$(MSBuildThisFileDirectory)\..\..\Android\*.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)*.cs" />
   </ItemGroup>
     <ItemGroup>
-      <ProjectReference Include="..\..\..\..\Emgu.TF\NetStandard\Emgu.TF.csproj" />
+      <ProjectReference Include="..\..\..\Emgu.TF\NetStandard\Emgu.TF.csproj" />
     </ItemGroup>
   <Target Name="EmguTfMauiAndroidPackageBuildImports" BeforeTargets="PrepareForBuild">
     <Warning Text="'$(EmguTfMauiAndroidErrorMessage)'" Condition="'$(EmguTfMauiAndroidErrorMessage)'!=''" />

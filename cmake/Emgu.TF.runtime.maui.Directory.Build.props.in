@@ -10,7 +10,7 @@
 	
 	<MauiVersion Condition="'$(MauiVersion)' == ''">${EMGUTF_MAUI_VERSION}</MauiVersion>
 	
-    <EmguTFProjectRoot>$([System.IO.Path]::GetFullPath($(MSBuildThisFileDirectory)..\..\..\..\))</EmguTFProjectRoot>
+    <EmguTFProjectRoot>$([System.IO.Path]::GetFullPath($(MSBuildThisFileDirectory)..\..\..\))</EmguTFProjectRoot>
 	<TfBinaryDir>$([System.IO.Path]::GetFullPath($(EmguTFProjectRoot)\lib))</TfBinaryDir>
 	
 	<PackageId>${EMGUTF_MAUI_NUGET_ID}</PackageId>

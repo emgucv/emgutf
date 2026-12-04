@@ -5,7 +5,7 @@
     <IsBindingProject>true</IsBindingProject>
     <AssemblyName>Emgu.TF.runtime.maui.macos</AssemblyName>
     <GenerateDocumentationFile>True</GenerateDocumentationFile>
-    <TfBinaryDir>$([System.IO.Path]::GetFullPath($(MSBuildThisFileDirectory)..\..\..\..\lib))</TfBinaryDir>
+    <TfBinaryDir>$([System.IO.Path]::GetFullPath($(MSBuildThisFileDirectory)..\..\..\lib))</TfBinaryDir>
     <EmguTfMacCatalystBinaryDir>$(TfBinaryDir)\runtimes\osx\native</EmguTfMacCatalystBinaryDir>
     <EmguTfMacCatalystNativeFile>$(EmguTfMacCatalystBinaryDir)\libtfextern.dylib</EmguTfMacCatalystNativeFile>
     <EmguTfLinkTarget>MAUI Mac Catalyst Library</EmguTfLinkTarget>
@@ -34,7 +34,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\..\..\Emgu.TF\NetStandard\Emgu.TF.csproj" />
+    <ProjectReference Include="..\..\..\Emgu.TF\NetStandard\Emgu.TF.csproj" />
   </ItemGroup>
 
   <Target Name="DeployBinary" AfterTargets="AfterBuild">

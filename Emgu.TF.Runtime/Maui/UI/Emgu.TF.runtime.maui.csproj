@@ -15,18 +15,18 @@
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</SupportedOSPlatformVersion>
 		<TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>
 		
-		<!-- <TfBinaryDir>$([System.IO.Path]::GetFullPath($(MSBuildThisFileDirectory)..\..\..\..\lib))</TfBinaryDir> -->
+		<!-- <TfBinaryDir>$([System.IO.Path]::GetFullPath($(MSBuildThisFileDirectory)..\..\..\lib))</TfBinaryDir> -->
 		<BaseOutputPath>$(TfBinaryDir)\Build\$(AssemblyName)\$(Platform)\</BaseOutputPath>
 		<DocumentationFile>$(OutputPath)$(AssemblyName).xml</DocumentationFile>
 		<GenerateDocumentationFile>True</GenerateDocumentationFile>
 	</PropertyGroup>
 
 	<ItemGroup>
-	  <ProjectReference Include="..\..\..\..\Emgu.TF\NetStandard\Emgu.TF.csproj" />
-	  
-	  <ProjectReference Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'" Include="..\..\..\..\Emgu.TF.Runtime\Maui\Android\Full\Emgu.TF.runtime.maui.android.csproj" />
+	  <ProjectReference Include="..\..\..\Emgu.TF\NetStandard\Emgu.TF.csproj" />
 
-	  <ProjectReference Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'" Include="..\..\..\..\Emgu.TF.Runtime\Maui\Mac\Full\Emgu.TF.runtime.maui.macos.csproj" />
+	  <ProjectReference Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'" Include="..\..\..\Emgu.TF.Runtime\Maui\Android\Emgu.TF.runtime.maui.android.csproj" />
+
+	  <ProjectReference Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'" Include="..\..\..\Emgu.TF.Runtime\Maui\Mac\Emgu.TF.runtime.maui.macos.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>
