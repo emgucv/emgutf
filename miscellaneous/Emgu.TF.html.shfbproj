@@ -30,7 +30,7 @@
     <KeepLogFile>False</KeepLogFile>
     <BuildLogFile>
     </BuildLogFile>
-    <HelpFileFormat>Website</HelpFileFormat>
+    <HelpFileFormat>HtmlHelp1, Website</HelpFileFormat>
     <CppCommentsFixup>False</CppCommentsFixup>
     <FrameworkVersion>.NET Core/.NET Standard/.NET 5.0+</FrameworkVersion>
     <HelpTitle>Emgu TF Library Documentation</HelpTitle>
