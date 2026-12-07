@@ -25,8 +25,8 @@
     <HtmlHelp2xCompilerPath>
     </HtmlHelp2xCompilerPath>
     <SandcastlePath>%DXROOT%</SandcastlePath>
-    <WorkingPath>
-    </WorkingPath>
+    <!-- SHFB error BE0060: the Help 1 compiler may fail if the working path contains a comma or ".h", which "TF.Help" does -->
+    <WorkingPath>..\TFHelpWorking\</WorkingPath>
     <KeepLogFile>False</KeepLogFile>
     <BuildLogFile>
     </BuildLogFile>
