@@ -32,6 +32,14 @@ jobs:
         TF_CONFIGURE_IOS: '0'
       run: ./bazel_build_tf_macos
       working-directory: ${{ github.workspace }}/platforms/macos
+    - name: Install the maccatalyst dotnet workload
+      # Emgu.TF.runtime.maui.macos targets net<major>.0-maccatalyst, which fails with NETSDK1147 unless the
+      # maccatalyst workload is installed for the dotnet SDK that CMake picks up (the first one on PATH)
+      run: |
+        which dotnet
+        dotnet --version
+        dotnet workload install maccatalyst
+        dotnet workload list
     - name: Build Emgu TF package
       run: ./build_emgutf
       working-directory: ${{ github.workspace }}/platforms/macos
