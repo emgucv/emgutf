@@ -22,7 +22,8 @@
 #   -DryRun       print the Bazel command and environment without running it
 #
 # Requirements: Bazel (bazelisk) on PATH or at C:\msys64\usr\bin\bazel.exe, Python 3.12,
-#               Visual Studio 2019+ with the C++ workload.
+#               Visual Studio 2022 with the C++ workload and the 'C++ Clang Compiler for Windows' component
+#               (VS2026 and the standalone LLVM are not used).
 [CmdletBinding()]
 param(
     [switch]$Avx2,
@@ -46,24 +47,40 @@ $root = Get-EmguTfRoot
 $nativeRuntimeDir = Join-Path $root 'lib\runtimes\win-x64\native'
 
 # ---- Visual Studio / LLVM / Python -----------------------------------------------------------------------------
-$vsDir = Find-VisualStudio -Root $root
-if ($vsDir) {
-    $env:BAZEL_VS = $vsDir
-    $env:BAZEL_VC = Join-Path $vsDir 'VC'
+# Only Visual Studio 2022 and the clang bundled with it are used. VS2026 is not used: its bundled clang reports a
+# git hash instead of a version number (which breaks Bazel's builtin include directory detection), and the STL of
+# its MSVC toolset 14.52 requires clang 22, whose version Bazel 7.7 cannot parse.
+#$vsDir = Find-VisualStudio -Root $root
+$vswhere = Join-Path $root 'miscellaneous\vswhere.exe'
+$vsDir = $null
+if (Test-Path $vswhere) {
+    $vsDir = & $vswhere -latest -products '*' -version '[17.0,18.0)' `
+        -requires 'Microsoft.VisualStudio.Component.VC.Tools.x86.x64' `
+        -property installationPath | Select-Object -First 1
 }
+if (-not $vsDir) {
+    Write-Error 'Visual Studio 2022 with the C++ workload (Desktop development with C++) was not found.'
+    exit 1
+}
+$vsDir = $vsDir.Trim()
+$env:BAZEL_VS = $vsDir
+$env:BAZEL_VC = Join-Path $vsDir 'VC'
 Write-Host "Using BAZEL_VC=$($env:BAZEL_VC)"
 # Select a specific MSVC toolset of the Visual Studio installation, for example 14.44.35207
 if ($MsvcVersion) { $env:BAZEL_VC_FULL_VERSION = $MsvcVersion }
 if ($env:BAZEL_VC_FULL_VERSION) { Write-Host "Using BAZEL_VC_FULL_VERSION=$($env:BAZEL_VC_FULL_VERSION)" }
 
-# Prefer the standalone LLVM if installed. The clang bundled with VS2026 reports a git hash instead of a version
-# number, which breaks Bazel's builtin include directory detection.
+# The standalone LLVM is not used; only the clang bundled with VS2022.
 # The literal quotes are kept on purpose: they keep the generated toolchain identical to the one built by
 # bazel_build_tf.bat, so an existing Bazel cache stays valid.
-$standaloneLlvm = 'C:\Program Files\LLVM'
-if (Test-Path (Join-Path $standaloneLlvm 'bin')) { $env:BAZEL_LLVM = '"' + $standaloneLlvm + '"' }
-if ($env:BAZEL_VC -and -not (Test-Path (Join-Path $standaloneLlvm 'bin\clang-cl.exe'))) {
-    $env:BAZEL_LLVM = Join-Path $env:BAZEL_VC 'Tools\Llvm\x64'
+#$standaloneLlvm = 'C:\Program Files\LLVM'
+#if (Test-Path (Join-Path $standaloneLlvm 'bin')) { $env:BAZEL_LLVM = '"' + $standaloneLlvm + '"' }
+$env:BAZEL_LLVM = Join-Path $env:BAZEL_VC 'Tools\Llvm\x64'
+if (-not (Test-Path (Join-Path $env:BAZEL_LLVM 'bin\clang-cl.exe'))) {
+    Write-Error ("clang-cl.exe was not found in $($env:BAZEL_LLVM)\bin. Install the component " +
+        "'C++ Clang Compiler for Windows' (Microsoft.VisualStudio.Component.VC.Llvm.Clang) for Visual Studio 2022 " +
+        "($vsDir) with the Visual Studio Installer.")
+    exit 1
 }
 Write-Host "Using BAZEL_LLVM=$($env:BAZEL_LLVM)"
 

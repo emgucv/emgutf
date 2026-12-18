@@ -45,7 +45,7 @@ The scripts are PowerShell scripts and work with Windows PowerShell 5.1 and Powe
 blocked, run them as `powershell -ExecutionPolicy Bypass -File ./bazel_build_tf_x86_64.ps1`.
 
 This calls `bazel_build_tf.ps1`, which:
-1. Detects the newest installed Visual Studio (2019/2022/2026) and sets `BAZEL_VS`/`BAZEL_VC`.
+1. Uses Visual Studio 2022 and its bundled clang (`VC\Tools\Llvm\x64`) and sets `BAZEL_VS`/`BAZEL_VC`/`BAZEL_LLVM`. VS2026 and the standalone LLVM are not used; the script stops with an error if VS2022 or its clang component is missing.
 2. Detects Python at `C:\Python312` or `C:\python-virt\python312` (falls back to `python` on PATH).
 3. Runs Bazel (`bazel.exe` or `C:\msys64\usr\bin\bazel.exe`) to build `//tensorflow/tfextern:libtfextern.so` with `--config=win_clang`. The script fails if Bazel fails.
 4. Copies the result to `lib/runtimes/win-x64/native/tfextern.dll` and deploys MSVC runtime DLLs alongside it.
@@ -54,7 +54,7 @@ This calls `bazel_build_tf.ps1`, which:
 - Bazel (on PATH or at `C:\msys64\usr\bin\bazel.exe`)
 - MSYS64 at `C:\msys64` (provides `bash.exe` used by the TF build scripts)
 - Python 3.12 (ideally at `C:\Python312` or `C:\python-virt\python312`)
-- Visual Studio 2019, 2022, or 2026 with C++ workload
+- Visual Studio 2022 with the C++ workload and the "C++ Clang Compiler for Windows" component
 
 **Optional switches of `bazel_build_tf.ps1`:**
 - `-Avx2` — add `/arch:AVX2` to compiler flags for better CPU performance
