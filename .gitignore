@@ -21,6 +21,8 @@ obj/
 /lib/
 /bazel_tmp/
 bazel_output*/
+/platforms/windows/output_base/
+/platforms/windows/output_user_root/
 platforms/nuget/*.nupkg
 Emgu.TF.Models/NetStandard/Emgu.TF.Models.xml
 
