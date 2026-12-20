@@ -9,7 +9,7 @@ on:
 jobs:
   build:
 
-    runs-on: windows-latest
+    runs-on: windows-2022
     # GitHub-hosted runners stop jobs after 6 hours
     timeout-minutes: 360
 
