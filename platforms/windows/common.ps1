@@ -44,12 +44,13 @@ function Get-CMakeGenerator {
     $major = 0
     if ($VisualStudioDir) {
         $leaf = Split-Path $VisualStudioDir -Parent | Split-Path -Leaf
-        if ($leaf -match '^(\d+)$') {
-            $major = [int]$Matches[1]
-        } elseif ($leaf -match '^20(\d\d)$') {
-            # "...\Microsoft Visual Studio\2019\Professional" style folders
+        if ($leaf -match '^20(\d\d)$') {
+            # "...\Microsoft Visual Studio\2022\Enterprise" style folders
             $year = [int]("20" + $Matches[1])
             if ($year -ge 2022) { $major = 17 } elseif ($year -ge 2019) { $major = 16 }
+        } elseif ($leaf -match '^(\d+)$') {
+            # "...\Microsoft Visual Studio\18\Enterprise" style folders
+            $major = [int]$Matches[1]
         }
     }
     switch ($major) {
