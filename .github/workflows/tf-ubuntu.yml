@@ -15,14 +15,14 @@ jobs:
     timeout-minutes: 360
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
     - name: Check out submodules
       run: git submodule update --init --recursive
     - name: Get tensorflow submodule commit
       id: tf-sha
       run: echo "sha=$(git -C tensorflow rev-parse HEAD)" >> "$GITHUB_OUTPUT"
     - name: Cache Bazel output root
-      uses: actions/cache@v4
+      uses: actions/cache@v6
       with:
         path: bazel_tmp
         # Keyed on the tensorflow submodule commit: an exact hit only happens when the native
@@ -44,11 +44,11 @@ jobs:
     - name: Build Emgu TF package
       run: ./build_emgutf
       working-directory: ${{ github.workspace }}/platforms/ubuntu/26.04
-    - uses: actions/upload-artifact@v4
+    - uses: actions/upload-artifact@v7
       with:
         name: emgutf-ubuntu-zip-package
         path: ${{ github.workspace }}/b/*.zip
-    - uses: actions/upload-artifact@v4
+    - uses: actions/upload-artifact@v7
       with:
         name: emgutf-ubuntu-nuget-package
         path: ${{ github.workspace }}/platforms/nuget/*.nupkg

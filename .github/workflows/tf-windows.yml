@@ -14,10 +14,10 @@ jobs:
     timeout-minutes: 360
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
     - name: Check out submodules
       run: git submodule update --init --recursive
-    - uses: actions/setup-python@v5
+    - uses: actions/setup-python@v7
       with:
         python-version: '3.12'
     - name: Install bazelisk
@@ -51,7 +51,7 @@ jobs:
       # --blame-hang: if a test hangs, dump its state and kill it after the timeout instead of
       # waiting for the whole job to hit its 6-hour limit with no diagnostic information.
       run: dotnet test Emgu.TF.Test/Emgu.TF.Test.Net/Emgu.TF.Test.Net.csproj -c Release --logger "console;verbosity=detailed" --blame-hang --blame-hang-timeout 20m
-    - uses: actions/upload-artifact@v4
+    - uses: actions/upload-artifact@v7
       if: always()
       with:
         name: test-hang-dump
