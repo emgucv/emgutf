@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright (C) 2004-2026 by EMGU Corporation. All rights reserved.
+# Copyright (C) 2004-2027 by EMGU Corporation. All rights reserved.
 """Builds Resources/Raw/licenses.json.gz, the MAUI demo's open-source licence list (LicensesPage).
 
 Every entry is something the app ships or downloads: the .NET packages the demo restores for Android and Mac
@@ -136,7 +136,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 def this_app():
     add("This app", "Emgu TF", "GPL-3.0 or Emgu commercial licence", read(os.path.join(REPO, "LICENSE.txt")),
-        copyright="Copyright (C) 2004-2026 EMGU Corporation", url="https://www.emgu.com",
+        copyright="Copyright (C) 2004-2027 EMGU Corporation", url="https://www.emgu.com",
         used_for="This demo and its Emgu.TF, Emgu.TF.Models and Emgu.TF.Runtime libraries")
 
 
